@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#FFE5EC">
+    <title>霸总的商务英语课</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- 首页 -->
+        <div id="home-page" class="page active">
+            <div class="home-header">
+                <h1>霸总的商务英语课</h1>
+                <p class="subtitle">追霸总文 · 玩消除 · 背单词</p>
+            </div>
+            <div class="home-content">
+                <div class="story-intro">
+                    <div class="ceo-silhouette"></div>
+                    <p>你刚入职顶级商业帝国「寰宇集团」，遇到了冷酷霸道的CEO——陆景琛...</p>
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ progress.totalStars }}</span>
+                        <span class="stat-label">累计星级</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ progress.masteredWords }}</span>
+                        <span class="stat-label">已掌握词汇</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ progress.completedLevels }}</span>
+                        <span class="stat-label">已通关</span>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="showChapterSelect()">开始游戏</button>
+                <button class="btn-secondary" onclick="showWordBook()">单词本</button>
+                <button class="btn-secondary" onclick="showAchievements()">成就</button>
+            </div>
+        </div>
+
+        <!-- 章节选择 -->
+        <div id="chapter-select" class="page">
+            <div class="header-bar">
+                <button class="btn-back" onclick="showHome()">← 返回</button>
+                <h2>选择章节</h2>
+                <div class="spacer"></div>
+            </div>
+            <div class="chapter-grid">
+                <div class="chapter-card" data-chapter="1">
+                    <div class="chapter-number">Ⅰ</div>
+                    <h3>入职风暴</h3>
+                    <p>BEC Preliminary · 初级词汇</p>
+                    <div class="chapter-progress">
+                        <span>{{ getChapterProgress(1) }}/10 关</span>
+                        <div class="stars-display">
+                            {{ getChapterStars(1) }}
+                        </div>
+                    </div>
+                </div>
+                <div class="chapter-card" data-chapter="2">
+                    <div class="chapter-number">Ⅱ</div>
+                    <h3>商战暗涌</h3>
+                    <p>BEC Vantage · 中级词汇</p>
+                    <div class="chapter-progress">
+                        <span>{{ getChapterProgress(2) }}/10 关</span>
+                        <div class="stars-display">
+                            {{ getChapterStars(2) }}
+                        </div>
+                    </div>
+                </div>
+                <div class="chapter-card" data-chapter="3">
+                    <div class="chapter-number">Ⅲ</div>
+                    <h3>巅峰对决</h3>
+                    <p>BEC Higher · 高级词汇</p>
+                    <div class="chapter-progress">
+                        <span>{{ getChapterProgress(3) }}/10 关</span>
+                        <div class="stars-display">
+                            {{ getChapterStars(3) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 关卡地图 -->
+        <div id="level-map" class="page">
+            <div class="header-bar">
+                <button class="btn-back" onclick="showChapterSelect()">← 返回</button>
+                <h2 id="chapter-title">章节标题</h2>
+                <div class="spacer"></div>
+            </div>
+            <div class="level-grid" id="level-grid">
+            </div>
+        </div>
+
+        <!-- 剧情页面 -->
+        <div id="story-page" class="page">
+            <div class="story-container">
+                <div class="story-header">
+                    <h3 id="story-title">剧情标题</h3>
+                    <span class="story-level">第 {{ currentChapter }}章 · 第 {{ currentLevel }}关</span>
+                </div>
+                <div class="chat-area" id="chat-area">
+                </div>
+                <div class="story-actions">
+                    <button class="btn-primary" id="story-next-btn" onclick="continueStory()">继续</button>
+                    <button class="btn-secondary" id="story-skip-btn" onclick="skipStory()">跳过</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏页面 -->
+        <div id="game-page" class="page">
+            <div class="game-header">
+                <button class="btn-back" onclick="showLevelMap()">← 返回</button>
+                <div class="game-info">
+                    <div class="score-display">
+                        <span class="label">得分</span>
+                        <span class="value" id="score">0</span>
+                    </div>
+                    <div class="combo-display" id="combo-display">
+                        <span class="combo-text"></span>
+                    </div>
+                </div>
+                <button class="btn-hint" onclick="useHint()">💡 提示</button>
+            </div>
+            
+            <div class="ceo-feedback" id="ceo-feedback">
+                <div class="ceo-face" id="ceo-face">😐</div>
+                <span id="feedback-text"></span>
+            </div>
+
+            <div class="game-board" id="game-board">
+            </div>
+
+            <div class="game-footer">
+                <div class="matched-words" id="matched-words">
+                    <span class="title">已匹配</span>
+                    <div class="words-list" id="words-list"></div>
+                </div>
+                <button class="btn-primary btn-wide" onclick="submitLevel()">提交</button>
+            </div>
+        </div>
+
+        <!-- 结算页面 -->
+        <div id="result-page" class="page">
+            <div class="result-container">
+                <div class="result-header">
+                    <h2 id="result-title">结算</h2>
+                    <div class="stars-container" id="stars-container">
+                    </div>
+                </div>
+                <div class="result-stats">
+                    <div class="stat-row">
+                        <span class="label">得分</span>
+                        <span class="value" id="final-score">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">正确率</span>
+                        <span class="value" id="accuracy">0%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">用时</span>
+                        <span class="value" id="time-used">0秒</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="label">新词</span>
+                        <span class="value" id="new-words">0</span>
+                    </div>
+                </div>
+                <div class="result-story" id="result-story">
+                </div>
+                <div class="new-words-list" id="new-words-list">
+                    <h4>本关学到的单词</h4>
+                    <div class="words-grid"></div>
+                </div>
+                <div class="result-actions">
+                    <button class="btn-secondary" onclick="replayLevel()">重新挑战</button>
+                    <button class="btn-primary" onclick="nextLevel()">继续</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 单词本页面 -->
+        <div id="wordbook-page" class="page">
+            <div class="header-bar">
+                <button class="btn-back" onclick="showHome()">← 返回</button>
+                <h2>单词本</h2>
+                <div class="search-box">
+                    <input type="text" id="word-search" placeholder="搜索单词..." oninput="filterWords()">
+                </div>
+            </div>
+            <div class="wordbook-filters">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="unknown">陌生</button>
+                <button class="filter-btn" data-filter="fuzzy">模糊</button>
+                <button class="filter-btn" data-filter="familiar">熟悉</button>
+                <button class="filter-btn" data-filter="mastered">掌握</button>
+            </div>
+            <div class="word-list" id="word-list">
+            </div>
+        </div>
+
+        <!-- 成就页面 -->
+        <div id="achievements-page" class="page">
+            <div class="header-bar">
+                <button class="btn-back" onclick="showHome()">← 返回</button>
+                <h2>成就</h2>
+                <div class="spacer"></div>
+            </div>
+            <div class="achievements-grid" id="achievements-grid">
+            </div>
+        </div>
+
+        <!-- 词汇详情弹窗 -->
+        <div id="vocab-modal" class="modal" onclick="closeVocabModal()">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <button class="modal-close" onclick="closeVocabModal()">×</button>
+                <div class="vocab-card">
+                    <div class="vocab-emoji" id="vocab-emoji"></div>
+                    <div class="vocab-word" id="vocab-word"></div>
+                    <div class="vocab-phonetic" id="vocab-phonetic"></div>
+                    <div class="vocab-pos" id="vocab-pos"></div>
+                    <div class="vocab-meaning" id="vocab-meaning"></div>
+                    <div class="vocab-category" id="vocab-category"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 连击动画 -->
+        <div id="combo-float" class="combo-float">
+        </div>
+    </div>
+
+    <script src="data/vocab.js"></script>
+    <script src="data/story.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
