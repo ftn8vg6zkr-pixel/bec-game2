@@ -25,15 +25,15 @@
                 </div>
                 <div class="progress-stats">
                     <div class="stat-item">
-                        <span class="stat-value">{{ progress.totalStars }}</span>
+                        <span class="stat-value">0</span>
                         <span class="stat-label">累计星级</span>
                     </div>
                     <div class="stat-item">
-                        <span class="stat-value">{{ progress.masteredWords }}</span>
+                        <span class="stat-value">0</span>
                         <span class="stat-label">已掌握词汇</span>
                     </div>
                     <div class="stat-item">
-                        <span class="stat-value">{{ progress.completedLevels }}</span>
+                        <span class="stat-value">0</span>
                         <span class="stat-label">已通关</span>
                     </div>
                 </div>
@@ -56,10 +56,8 @@
                     <h3>入职风暴</h3>
                     <p>BEC Preliminary · 初级词汇</p>
                     <div class="chapter-progress">
-                        <span>{{ getChapterProgress(1) }}/10 关</span>
-                        <div class="stars-display">
-                            {{ getChapterStars(1) }}
-                        </div>
+                        <span>0/10 关</span>
+                        <div class="stars-display">☆☆☆☆☆</div>
                     </div>
                 </div>
                 <div class="chapter-card" data-chapter="2">
@@ -67,10 +65,8 @@
                     <h3>商战暗涌</h3>
                     <p>BEC Vantage · 中级词汇</p>
                     <div class="chapter-progress">
-                        <span>{{ getChapterProgress(2) }}/10 关</span>
-                        <div class="stars-display">
-                            {{ getChapterStars(2) }}
-                        </div>
+                        <span>0/10 关</span>
+                        <div class="stars-display">☆☆☆☆☆</div>
                     </div>
                 </div>
                 <div class="chapter-card" data-chapter="3">
@@ -78,10 +74,8 @@
                     <h3>巅峰对决</h3>
                     <p>BEC Higher · 高级词汇</p>
                     <div class="chapter-progress">
-                        <span>{{ getChapterProgress(3) }}/10 关</span>
-                        <div class="stars-display">
-                            {{ getChapterStars(3) }}
-                        </div>
+                        <span>0/10 关</span>
+                        <div class="stars-display">☆☆☆☆☆</div>
                     </div>
                 </div>
             </div>
@@ -103,7 +97,7 @@
             <div class="story-container">
                 <div class="story-header">
                     <h3 id="story-title">剧情标题</h3>
-                    <span class="story-level">第 {{ currentChapter }}章 · 第 {{ currentLevel }}关</span>
+                    <span class="story-level">第 1章 · 第 1关</span>
                 </div>
                 <div class="chat-area" id="chat-area">
                 </div>

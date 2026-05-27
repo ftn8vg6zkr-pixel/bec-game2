@@ -153,7 +153,7 @@ const achievements = [
 let progress = {
     chapters: {
         1: { unlocked: true, stars: 0, completed: 0 },
-        2: { unlocked: false, stars: 0, completed: 0 },
+        2: { unlocked: true, stars: 0, completed: 0 },
         3: { unlocked: false, stars: 0, completed: 0 }
     },
     levels: {},
@@ -224,7 +224,8 @@ function getVocabById(id) {
 }
 
 function getStory(chapter, level) {
-    return storyData.find(s => s.chapter === chapter && s.level === level);
+    const globalLevel = (chapter - 1) * 10 + level;
+    return storyData.find(s => s.chapter === chapter && s.level === globalLevel);
 }
 
 function showPage(pageId) {
@@ -238,6 +239,7 @@ function showHome() {
 }
 
 function showChapterSelect() {
+    renderChapterCards();
     showPage('chapter-select');
 }
 
@@ -283,6 +285,7 @@ function renderLevelGrid(chapter) {
 
 function isLevelUnlocked(chapter, level) {
     if (chapter === 1 && level === 1) return true;
+    if (level === 1 && progress.chapters[chapter].unlocked) return true;
     const prevKey = level > 1 ? `${chapter}-${level - 1}` : `${chapter - 1}-10`;
     return progress.levels[prevKey]?.completed || false;
 }
@@ -775,6 +778,49 @@ function showAchievements() {
     showPage('achievements-page');
 }
 
+function getChapterProgress(chapter) {
+    let completed = 0;
+    for (let level = 1; level <= 10; level++) {
+        const key = `${chapter}-${level}`;
+        if (progress.levels[key]?.completed) completed++;
+    }
+    return completed;
+}
+
+function getChapterStars(chapter) {
+    let stars = 0;
+    for (let level = 1; level <= 10; level++) {
+        const key = `${chapter}-${level}`;
+        stars += progress.levels[key]?.stars || 0;
+    }
+    return '★'.repeat(Math.min(Math.floor(stars / 2), 5)) + '☆'.repeat(Math.max(5 - Math.floor(stars / 2), 0));
+}
+
+function renderChapterCards() {
+    console.log('Rendering chapter cards...');
+    document.querySelectorAll('.chapter-card').forEach(card => {
+        const chapter = parseInt(card.dataset.chapter);
+        console.log('Chapter:', chapter);
+        const progressEl = card.querySelector('.chapter-progress span');
+        const starsEl = card.querySelector('.stars-display');
+        
+        if (progressEl) {
+            progressEl.textContent = `${getChapterProgress(chapter)}/10 关`;
+        }
+        if (starsEl) {
+            starsEl.textContent = getChapterStars(chapter);
+        }
+        
+        const chapterData = progress.chapters[chapter];
+        console.log('Chapter data:', chapterData);
+        if (chapterData && !chapterData.unlocked) {
+            card.classList.add('locked');
+        } else {
+            card.classList.remove('locked');
+        }
+    });
+}
+
 function updateHomeStats() {
     document.querySelector('.progress-stats .stat-item:nth-child(1) .stat-value').textContent = progress.stats.totalStars;
     document.querySelector('.progress-stats .stat-item:nth-child(2) .stat-value').textContent = progress.stats.masteredWords;
@@ -784,12 +830,17 @@ function updateHomeStats() {
 document.addEventListener('DOMContentLoaded', () => {
     loadProgress();
     updateHomeStats();
+    renderChapterCards();
     
     document.querySelectorAll('.chapter-card').forEach(card => {
         card.onclick = () => {
             const chapter = parseInt(card.dataset.chapter);
-            if (progress.chapters[chapter].unlocked) {
+            console.log('Chapter clicked:', chapter);
+            console.log('Chapter unlocked:', progress.chapters[chapter]?.unlocked);
+            if (progress.chapters[chapter]?.unlocked) {
                 showLevelMap(chapter);
+            } else {
+                console.log('Chapter is locked');
             }
         };
     });

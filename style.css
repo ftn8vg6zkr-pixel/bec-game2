@@ -192,10 +192,20 @@ body {
     transition: all 0.3s ease;
 }
 
-.chapter-card:hover {
+.chapter-card:hover:not(.locked) {
     transform: translateY(-5px);
     border-color: #FF8DA1;
     box-shadow: 0 10px 30px rgba(255, 141, 161, 0.2);
+}
+
+.chapter-card.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: rgba(154, 138, 138, 0.1);
+}
+
+.chapter-card.locked .chapter-number {
+    color: #9A8A8A;
 }
 
 .chapter-number {
